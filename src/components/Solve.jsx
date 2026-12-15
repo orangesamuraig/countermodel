@@ -1,9 +1,8 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { AnimatePresence, motion, useAnimationControls } from 'framer-motion';
-import confetti from 'canvas-confetti';
-import { X, Lightbulb, Eye, EyeOff, ArrowRight, Check, RotateCcw, Sparkles, Lock, Wand2, Minimize2 } from 'lucide-react';
+import { X, Lightbulb, Eye, EyeOff, ArrowRight, Check, RotateCcw, Lock } from 'lucide-react';
 import ModelBuilder from './ModelBuilder.jsx';
-import { Formula, Dots, Sheet, Bar, Ticker, Icon } from './ui.jsx';
+import { Formula, Dots, Sheet, Bar, Ticker, Icon, EASE } from './ui.jsx';
 import { SETS, ALL, TRICKS } from '../lib/problems.js';
 import { check, emptyModel, findCountermodel, relabel, rng, packModel, unpackModel, signature } from '../lib/logic.js';
 import { getProblem } from '../lib/genClient.js';
@@ -12,27 +11,24 @@ import { BADGES, hash, today } from '../lib/store.js';
 import { sfx, buzz } from '../lib/sound.js';
 
 const LEVEL_NAME = { 1: 'Easy', 2: 'Medium', 3: 'Hard' };
+const cap = (s) => (/^[a-z]{2}/.test(s || '') ? s[0].toUpperCase() + s.slice(1) : s);
 
 function setItem(opts, idx) {
   const set = SETS.find((x) => x.id === opts.set);
   return { ...set.items[idx], setTitle: set.title, total: set.items.length };
 }
 
-/* Shown while a fresh argument is being generated */
+/* Shown while a fresh argument is being generated (usually skipped: the next one is pre-built) */
 function Building({ lv, exit }) {
-  const glyphs = ['∀', '∃', '¬', '→', '∧', '∨'];
   return (
-    <div className="pt-safe mx-auto flex min-h-[100dvh] max-w-md flex-col items-center justify-center px-6 text-center">
-      <div className="relative h-32 w-32">
-        {glyphs.map((g, i) => (
-          <motion.span key={g} className="absolute left-1/2 top-1/2 grid h-11 w-11 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-2xl bg-iris-500/90 font-mono text-[20px] font-bold text-white shadow-glow"
-            animate={{ x: [0, Math.cos((i / 6) * 2 * Math.PI) * 46, 0], y: [0, Math.sin((i / 6) * 2 * Math.PI) * 46, 0], rotate: [0, 180, 360], scale: [0.6, 1, 0.6] }}
-            transition={{ duration: 2.2, repeat: Infinity, delay: i * 0.12, ease: 'easeInOut' }}>{g}</motion.span>
-        ))}
+    <div className="pt-safe mx-auto flex min-h-[100dvh] max-w-md flex-col justify-center px-6">
+      <p className="meta text-[13px]">{LEVEL_NAME[lv]}</p>
+      <h2 className="title mt-1">Generating an argument</h2>
+      <p className="mt-2 text-[15px] leading-[22px] text-t2">Checking that a countermodel exists and that the argument isn't obviously invalid</p>
+      <div className="mt-6 h-1 w-full overflow-hidden rounded-full bg-t1/10">
+        <motion.div className="h-full w-1/3 rounded-full bg-t2" animate={{ x: ['-100%', '300%'] }} transition={{ duration: 1.2, repeat: Infinity, ease: EASE }} />
       </div>
-      <h2 className="mt-8 text-[22px] font-bold tracking-tight">Building a fresh argument</h2>
-      <p className="mt-1.5 text-[14px] text-slate-500 dark:text-slate-400">{LEVEL_NAME[lv]} · checking that a countermodel exists and the argument looks valid.</p>
-      <button onClick={exit} className="btn-ghost mt-8 max-w-[12rem]">Cancel</button>
+      <button onClick={exit} className="btn-secondary mt-8 w-auto self-start px-6">Cancel</button>
     </div>
   );
 }
@@ -65,36 +61,42 @@ export default function Solve(props) {
   const next = () => {
     if (opts.mode === 'set') {
       if (idx + 1 < prob.total) setIdx(idx + 1);
-      else { toast(`${prob.setTitle} complete. Endless has unlimited new arguments.`); exit(); }
+      else { toast(`${prob.setTitle} complete. Endless has new arguments any time.`); exit(); }
     } else if (opts.mode === 'endless') setSalt((x) => x + 1);
     else exit();
   };
   return <Board key={prob.id} {...props} prob={prob} idx={idx} run={run} lv={lv} next={next} onSolved={() => opts.mode === 'endless' && setRun((x) => x + 1)} />;
 }
 
-const pill = (v, ok) => `${ok ? 'bg-mint-500/15 text-mint-600 ring-mint-500/40 dark:text-mint-300' : 'bg-rose-500/15 text-rose-600 ring-rose-500/40 dark:text-rose-300'} ring-1`;
-
-function Lines({ prob, verdict, controls }) {
-  const rows = [...prob.p.map((s, i) => ({ s, lab: `P${i + 1}`, want: true })), { s: prob.c, lab: '∴', want: false, concl: true }];
+/* The argument as a textbook exercise, with truth values marked in the margin */
+function Lines({ prob, verdict, controls, solved }) {
+  const rows = [...prob.p.map((s, i) => ({ s, lab: i + 1, want: true })), { s: prob.c, lab: '∴', want: false, concl: true }];
   return (
-    <motion.section animate={controls} className="card paper relative overflow-hidden p-4">
-      <div className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-iris-500 via-iris-300 to-mint-400 opacity-80" />
+    <motion.section animate={controls} className="card relative px-5 pb-3 pt-5">
       {rows.map((r, i) => {
         const v = verdict ? (r.concl ? verdict.conc.v : verdict.prem[i].v) : null;
         return (
-          <div key={i} className={`flex items-center gap-3 py-2 ${r.concl ? 'mt-1 border-t border-dashed border-slate-900/15 pt-3 dark:border-white/15' : ''}`}>
-            <span className={`w-7 shrink-0 font-mono text-[12px] font-bold ${r.concl ? 'text-[18px] text-mint-600 dark:text-mint-400' : 'text-slate-400'}`}>{r.lab}</span>
-            <Formula s={r.s} className="min-w-0 flex-1 break-words text-[16.5px] leading-snug" />
-            <AnimatePresence mode="popLayout">
-              {v !== null && (
-                <motion.span key={String(v)} initial={{ scale: 0.4, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} exit={{ scale: 0.4, opacity: 0 }} transition={{ type: 'spring', damping: 18, stiffness: 420 }}
-                  className={`shrink-0 rounded-full px-2 py-0.5 text-[11px] font-bold uppercase tracking-wide ${pill(v, v === r.want)}`}>{v ? 'True' : 'False'}</motion.span>
-              )}
-            </AnimatePresence>
-          </div>
+          <React.Fragment key={i}>
+            {r.concl && <div className="my-2 ml-8 h-px bg-t1/20" />}
+            <div className="flex items-baseline gap-3 py-1">
+              <span className={`w-5 shrink-0 text-right font-logic ${r.concl ? 'text-[19px] text-t2' : 'text-[14px] text-t3'}`}>{r.lab}</span>
+              <Formula s={r.s} className="min-w-0 flex-1 break-words text-[19px] leading-[1.5]" />
+              <span className={`w-4 shrink-0 text-right font-logic text-[17px] ${v === null ? '' : v === r.want ? 'text-pos' : 'text-neg'}`} aria-label={v === null ? undefined : v ? 'true' : 'false'}>
+                {v === null ? '' : v ? 'T' : 'F'}
+              </span>
+            </div>
+          </React.Fragment>
         );
       })}
-      <p className="mt-2 text-[12px] text-slate-500 dark:text-slate-400">Goal: every premise <b className="text-mint-600 dark:text-mint-400">true</b>, the conclusion <b className="text-rose-500">false</b>.</p>
+      <div className="mt-3 flex min-h-10 items-center justify-between gap-3">
+        <p className="meta">{solved ? 'Invalid. This model is a countermodel' : 'Make every premise true and the conclusion false'}</p>
+        <AnimatePresence>
+          {solved && (
+            <motion.span key="stamp" initial={{ opacity: 0, scale: 1.3, rotate: -8 }} animate={{ opacity: 1, scale: 1, rotate: -8 }} transition={{ duration: 0.32, ease: EASE }}
+              className="grid h-10 w-10 shrink-0 place-items-center rounded-full border-2 border-accent font-logic text-[22px] leading-none text-accent" aria-label="Does not entail">⊭</motion.span>
+          )}
+        </AnimatePresence>
+      </div>
     </motion.section>
   );
 }
@@ -110,17 +112,9 @@ function Board({ opts, P, setP, exit, toast, prob, idx, run, lv, next: goNext, o
   const [reward, setReward] = useState(null);
   const minModel = useMemo(() => findCountermodel(prob), [prob]);
   const controls = useAnimationControls();
-  const checkBtn = useRef();
   const Pref = useRef(P); Pref.current = P;
 
-  // reset when the problem changes
-  const first = useRef(true);
-  useEffect(() => {
-    if (first.current) { first.current = false; return; }
-    setMState(draftable && Pref.current.drafts[prob.id] ? unpackModel(Pref.current.drafts[prob.id]) : emptyModel(prob));
-    setResult(null); setHints(0); setChecks(0); setReward(null); setUsedLive(Pref.current.live); setSheet(null);
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  }, [prob]); // eslint-disable-line
+  useEffect(() => { window.scrollTo({ top: 0 }); }, []);
 
   const setM = (m) => {
     setMState(m); setResult(null);
@@ -141,20 +135,12 @@ function Board({ opts, P, setP, exit, toast, prob, idx, run, lv, next: goNext, o
     if (r.pass) {
       const out = award(P, { prob, mode: opts.mode, hints, live: usedLive, n: M.n, minN: minModel?.n, firstTry: checks === 0, endlessRun: run + 1 });
       setP(out.P); setReward(out); onSolved();
-      sfx('win', P.sound); buzz([12, 40, 12, 40, 30], P.haptics);
-      const b = checkBtn.current?.getBoundingClientRect();
-      if (b) {
-        const el = document.createElement('div'); el.className = 'ripple'; el.style.left = `${b.left + b.width / 2}px`; el.style.top = `${b.top + b.height / 2}px`;
-        document.body.appendChild(el); setTimeout(() => el.remove(), 1000);
-      }
-      if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-        confetti({ particleCount: 110, spread: 75, startVelocity: 42, origin: { y: 0.75 }, colors: ['#6d5dfc', '#a99fff', '#4ade9f', '#ffffff'], scalar: 0.9, disableForReducedMotion: true });
-      }
+      sfx('win', P.sound); buzz([12, 40, 20], P.haptics);
     } else {
       sfx('bad', P.sound); buzz([30, 50, 30], P.haptics);
-      controls.start({ x: [0, -12, 11, -8, 6, -3, 0], transition: { duration: 0.45 } });
+      controls.start({ x: [0, -6, 5, -3, 0], transition: { duration: 0.32, ease: EASE } });
     }
-    setTimeout(() => setSheet('result'), r.pass ? 350 : 250);
+    setTimeout(() => setSheet('result'), r.pass ? 450 : 250);
   };
 
   const next = () => { setSheet(null); goNext(); };
@@ -165,106 +151,105 @@ function Board({ opts, P, setP, exit, toast, prob, idx, run, lv, next: goNext, o
     if (lvl === 3 && minModel) { setMState(minModel); setResult(null); }
   };
 
-  const solved = result?.pass;
-  const title = opts.mode === 'set' ? `${prob.setTitle} · ${idx + 1} of ${prob.total}` : opts.mode === 'daily' ? 'Daily argument' : `Endless · ${LEVEL_NAME[lv]} · ${run} solved`;
+  const solved = !!result?.pass;
+  const title = opts.mode === 'set' ? prob.setTitle : opts.mode === 'daily' ? 'Daily argument' : `Endless · ${LEVEL_NAME[lv]}`;
+  const sub = opts.mode === 'set' ? `Problem ${idx + 1} of ${prob.total}` : opts.mode === 'endless' ? `${run} solved this session` : 'Same argument for everyone today';
   const S = signature(prob);
 
   return (
     <div className="min-h-[100dvh]">
-      <header className="pt-safe sticky top-0 z-20 px-3">
-        <div className="glass glass-blur mx-auto mt-2 flex h-14 max-w-md items-center gap-2 rounded-full px-2">
-          <button onClick={exit} aria-label="Close" className="liquid grid h-10 w-10 place-items-center rounded-full bg-slate-900/[0.06] dark:bg-white/10"><X className="h-5 w-5" /></button>
-          <div className="min-w-0 flex-1 px-1">
-            <div className="truncate text-[13px] font-semibold">{title}</div>
-            {opts.mode === 'set' ? <Bar value={(idx + (solved ? 1 : 0)) / prob.total} h="h-1 mt-1" className="bg-gradient-to-r from-iris-500 to-mint-400" />
-              : <div className="text-[11px] text-slate-500 dark:text-slate-400">{TRICKS[prob.t].name}</div>}
+      <header className="pt-safe sticky top-0 z-20 border-b border-line bg-bg/90 backdrop-blur-md">
+        <div className="mx-auto flex h-14 max-w-md items-center gap-3 px-4">
+          <button onClick={exit} aria-label="Close" className="icon-btn"><X className="h-[18px] w-[18px]" strokeWidth={1.5} /></button>
+          <div className="min-w-0 flex-1">
+            <div className="truncate text-[15px] font-medium leading-5">{title}</div>
+            <div className="meta truncate">{sub}</div>
           </div>
-          <button onClick={toggleLive} aria-pressed={live} aria-label="Live truth values" className={`liquid grid h-10 w-10 place-items-center rounded-full ${live ? 'bg-iris-500 text-white shadow-glow' : 'bg-slate-900/[0.06] dark:bg-white/10'}`}>
-            {live ? <Eye className="h-[18px] w-[18px]" /> : <EyeOff className="h-[18px] w-[18px]" />}
+          <button onClick={toggleLive} aria-pressed={live} aria-label="Live truth values" className={`icon-btn ${live ? 'border-transparent bg-accent text-on-accent' : ''}`}>
+            {live ? <Eye className="h-[18px] w-[18px]" strokeWidth={1.5} /> : <EyeOff className="h-[18px] w-[18px]" strokeWidth={1.5} />}
           </button>
-          <button onClick={() => setSheet('hint')} aria-label="Hints" className="liquid relative grid h-10 w-10 place-items-center rounded-full bg-amber-400/90 text-amber-950 shadow-[0_6px_16px_-6px_rgba(251,191,36,.9)]">
-            <Lightbulb className="h-[18px] w-[18px]" />
-            {hints > 0 && <span className="absolute -right-0.5 -top-0.5 grid h-4 w-4 place-items-center rounded-full bg-slate-900 text-[10px] font-bold text-white dark:bg-white dark:text-ink-900">{hints}</span>}
+          <button onClick={() => setSheet('hint')} aria-label={`Hints, ${hints} used`} className="icon-btn relative">
+            <Lightbulb className="h-[18px] w-[18px]" strokeWidth={1.5} />
+            {hints > 0 && <span className="absolute -right-1 -top-1 grid h-4 min-w-4 place-items-center rounded-full bg-t1 px-1 text-[10px] font-medium text-card">{hints}</span>}
           </button>
         </div>
+        {opts.mode === 'set' && <Bar value={(idx + (solved ? 1 : 0)) / prob.total} className="bg-t2" h="h-px" />}
       </header>
 
-      <main className="mx-auto max-w-md space-y-3 px-4 pb-36 pt-4">
-          <motion.div key={prob.id} initial={{ opacity: 0, x: 40 }} animate={{ opacity: 1, x: 0 }} transition={{ type: 'spring', damping: 28, stiffness: 320 }} className="space-y-3">
-            <div className="flex items-center justify-between px-1">
-              <span className="label flex items-center gap-2">{opts.mode === 'set' ? TRICKS[prob.t].name : prob.gen ? <span className="flex items-center gap-1"><Sparkles className="h-3.5 w-3.5 text-iris-500 dark:text-iris-300" />Freshly generated</span> : 'Show this argument is invalid'}<Dots d={prob.d} /></span>
-              <button onClick={() => setM(emptyModel(prob, M.n))} className="liquid flex items-center gap-1 rounded-full px-2 py-1 text-[12px] font-semibold text-slate-500 dark:text-slate-400"><RotateCcw className="h-3.5 w-3.5" />Clear</button>
-            </div>
-            <Lines prob={prob} verdict={verdict} controls={controls} />
-            <ModelBuilder prob={prob} M={M} setM={setM} P={P} />
-          </motion.div>
+      <main className="mx-auto max-w-md space-y-3 px-4 pb-32 pt-5">
+        <div className="flex items-center justify-between px-1 pb-1">
+          <span className="meta flex items-center gap-2 text-[13px]">
+            {opts.mode === 'set' ? TRICKS[prob.t].name : prob.gen ? 'Generated argument' : 'Show this argument is invalid'}<Dots d={prob.d} />
+          </span>
+          <button onClick={() => setM(emptyModel(prob, M.n))} className="press flex h-8 items-center gap-1 rounded-md px-2 text-[13px] text-t2"><RotateCcw className="h-4 w-4" strokeWidth={1.5} />Clear</button>
+        </div>
+        <Lines prob={prob} verdict={verdict} controls={controls} solved={solved} />
+        <ModelBuilder prob={prob} M={M} setM={setM} P={P} />
       </main>
 
-      <div className="pb-safe fixed inset-x-0 bottom-0 z-20 px-4">
-        <div className="mx-auto mb-3 max-w-md">
-          {solved ? (
-            <button className="btn-ok shine" onClick={next}>{opts.mode === 'daily' ? 'Done' : 'Next argument'} <ArrowRight className="h-5 w-5" /></button>
-          ) : (
-            <button ref={checkBtn} className="btn-accent shine" onClick={doCheck}>Check countermodel <Check className="h-5 w-5" /></button>
-          )}
+      <div className="pb-safe fixed inset-x-0 bottom-0 z-20 border-t border-line bg-bg/95 backdrop-blur-md">
+        <div className="mx-auto max-w-md px-4 py-3">
+          {solved
+            ? <button className="btn-primary" onClick={next}>{opts.mode === 'daily' ? 'Done' : 'Next argument'}<ArrowRight className="h-[18px] w-[18px]" strokeWidth={1.5} /></button>
+            : <button className="btn-primary" onClick={doCheck}>Check countermodel</button>}
         </div>
       </div>
 
       <Sheet open={sheet === 'result'} onClose={() => setSheet(null)} label="Result">
         {result && (
           <div>
-            <div className="flex items-center gap-3">
-              <motion.span initial={{ scale: 0, rotate: -45 }} animate={{ scale: 1, rotate: 0 }} transition={{ type: 'spring', damping: 12, stiffness: 300, delay: 0.1 }}
-                className={`grid h-14 w-14 place-items-center rounded-2xl text-white ${result.pass ? 'bg-mint-500 shadow-[0_10px_30px_-8px_rgba(34,201,131,.9)]' : 'bg-rose-500 shadow-[0_10px_30px_-8px_rgba(244,63,94,.8)]'}`}>
-                {result.pass ? <Check className="h-8 w-8" strokeWidth={3} /> : <X className="h-8 w-8" strokeWidth={3} />}
-              </motion.span>
+            <div className="flex items-start gap-4">
+              <span className={`grid h-12 w-12 shrink-0 place-items-center rounded-full border-2 font-logic text-[26px] leading-none ${result.pass ? 'border-accent text-accent' : 'border-neg text-neg'}`}>
+                {result.pass ? '⊭' : <X className="h-6 w-6" strokeWidth={1.5} />}
+              </span>
               <div className="min-w-0 flex-1">
-                <h2 className="text-[21px] font-bold leading-tight tracking-tight">{result.pass ? 'Countermodel found' : 'Not a countermodel yet'}</h2>
-                {reward && <span className="mt-1 inline-block rounded-full bg-iris-500 px-2.5 py-0.5 text-[13px] font-bold text-white shadow-glow">+<Ticker value={reward.xp} /> XP</span>}
+                <h2 className="text-[20px] font-medium leading-7">{result.pass ? 'Countermodel found' : 'Not a countermodel yet'}</h2>
+                <p className="mt-1 text-[14px] leading-5 text-t2">{result.pass ? 'Every premise holds and the conclusion fails, so the argument is invalid' : 'The lines marked F or T in red need to change'}</p>
               </div>
+              {reward && <span className="shrink-0 pt-1 text-[15px] font-medium text-accent">+<Ticker value={reward.xp} /> XP</span>}
             </div>
-            <p className="mt-3 text-[14px] text-slate-500 dark:text-slate-400">{result.pass ? 'Every premise holds and the conclusion fails, so the argument is invalid.' : 'Fix the lines marked in red.'}</p>
 
-            <div className="mt-4 space-y-2">
+            <ul className="mt-5 divide-y divide-line border-y border-line">
               {[...result.prem.map((r, i) => ({ ...r, lab: `Premise ${i + 1}`, want: true })), { ...result.conc, lab: 'Conclusion', want: false }].map((r, i) => {
                 const ok = r.v === r.want;
                 return (
-                  <motion.div key={i} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.08 * i + 0.15 }}
-                    className={`rounded-2xl p-3 ring-1 ${ok ? 'bg-mint-500/[0.07] ring-mint-500/25' : 'bg-rose-500/[0.08] ring-rose-500/30'}`}>
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="text-[12px] font-semibold text-slate-500 dark:text-slate-400">{r.lab} · needs {r.want ? 'true' : 'false'}</span>
-                      <span className={`rounded-full px-2 py-0.5 text-[11px] font-bold uppercase ${pill(r.v, ok)}`}>{r.v ? 'True' : 'False'}</span>
+                  <motion.li key={i} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: Math.min(i, 5) * 0.05, duration: 0.3, ease: EASE }} className="py-3">
+                    <div className="flex items-baseline justify-between gap-3">
+                      <span className="meta">{r.lab} · needs {r.want ? 'true' : 'false'}</span>
+                      <span className={`font-logic text-[15px] ${ok ? 'text-pos' : 'text-neg'}`}>{r.v ? 'True' : 'False'}</span>
                     </div>
-                    <Formula s={r.s} className="mt-1 block text-[15px]" />
-                    <p className={`mt-1 text-[13px] leading-snug ${ok ? 'text-slate-500 dark:text-slate-400' : 'text-rose-700 dark:text-rose-200'}`}>{/^[a-z]{2}/.test(r.why) ? r.why[0].toUpperCase() + r.why.slice(1) : r.why}.</p>
-                  </motion.div>
+                    <Formula s={r.s} className="mt-1 block text-[17px]" />
+                    <p className={`mt-1 text-[13px] leading-5 ${ok ? 'text-t2' : 'text-neg'}`}>{cap(r.why)}</p>
+                  </motion.li>
                 );
               })}
-            </div>
+            </ul>
 
             {result.pass && minModel && (
-              <div className="mt-3 flex items-start gap-2.5 rounded-2xl bg-iris-500/10 p-3 text-[13px] ring-1 ring-iris-500/25">
-                <Minimize2 className="mt-0.5 h-4 w-4 shrink-0 text-iris-500 dark:text-iris-300" />
-                <span>{M.n === minModel.n ? `Minimal. No countermodel has fewer than ${minModel.n} object${minModel.n > 1 ? 's' : ''}.` : `Nice. It can also be done with ${minModel.n} object${minModel.n > 1 ? 's' : ''}. Try shrinking it.`}</span>
-              </div>
+              <p className="mt-4 text-[14px] leading-5 text-t2">
+                {M.n === minModel.n ? `Minimal: no countermodel has fewer than ${minModel.n} object${minModel.n > 1 ? 's' : ''}` : `It can also be done with ${minModel.n} object${minModel.n > 1 ? 's' : ''}. Try shrinking it`}
+              </p>
             )}
             {reward?.fresh?.length > 0 && (
-              <div className="mt-3 space-y-2">
-                {reward.fresh.map((k) => { const b = BADGES.find((x) => x[0] === k); return b && (
-                  <motion.div key={k} initial={{ scale: 0.8, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={{ type: 'spring', delay: 0.4 }}
-                    className="flex items-center gap-3 rounded-2xl bg-gradient-to-r from-amber-400/20 to-amber-400/5 p-3 ring-1 ring-amber-400/40">
-                    <span className="grid h-10 w-10 place-items-center rounded-xl bg-amber-400 text-amber-950 shadow-[0_0_18px_rgba(251,191,36,.7)]"><Icon name={b[3]} className="h-5 w-5" /></span>
-                    <div><div className="text-[11px] font-semibold uppercase tracking-wide text-amber-600 dark:text-amber-300">New badge</div><div className="text-[15px] font-bold">{b[1]}</div></div>
-                  </motion.div>); })}
-              </div>
+              <ul className="mt-4 space-y-2">
+                {reward.fresh.map((k) => {
+                  const b = BADGES.find((x) => x[0] === k);
+                  return b && (
+                    <li key={k} className="flex items-center gap-3 rounded-xl border border-line bg-raised px-4 py-3">
+                      <Icon name={b[3]} className="h-[18px] w-[18px] text-t1" />
+                      <div className="min-w-0"><div className="meta">New badge</div><div className="text-[15px] font-medium">{b[1]}</div></div>
+                    </li>
+                  );
+                })}
+              </ul>
             )}
-            {reward?.replay && <p className="mt-3 text-center text-[12px] text-slate-500">Already solved before, so this replay earns 5 XP.</p>}
+            {reward?.replay && <p className="meta mt-3">Solved before, so this replay earns 5 XP</p>}
 
-            <div className="mt-5 grid gap-2">
+            <div className="mt-6 grid gap-2">
               {result.pass ? (
                 <>
-                  <button className="btn-ok" onClick={next}>{opts.mode === 'daily' ? 'Done' : 'Next argument'} <ArrowRight className="h-5 w-5" /></button>
-                  <button className="btn-ghost" onClick={() => setSheet(null)}>Look at my model</button>
+                  <button className="btn-primary" onClick={next}>{opts.mode === 'daily' ? 'Done' : 'Next argument'}<ArrowRight className="h-[18px] w-[18px]" strokeWidth={1.5} /></button>
+                  <button className="btn-secondary" onClick={() => setSheet(null)}>Look at my model</button>
                 </>
               ) : <button className="btn-primary" onClick={() => setSheet(null)}>Keep building</button>}
             </div>
@@ -273,28 +258,34 @@ function Board({ opts, P, setP, exit, toast, prob, idx, run, lv, next: goNext, o
       </Sheet>
 
       <Sheet open={sheet === 'hint'} onClose={() => setSheet(null)} label="Hints">
-        <h2 className="text-[22px] font-bold tracking-tight">Hints</h2>
-        <p className="text-[14px] text-slate-500 dark:text-slate-400">Each one costs some XP for this argument.</p>
-        <div className="mt-4 space-y-2.5">
+        <h2 className="text-[20px] font-medium">Hints</h2>
+        <p className="mt-1 text-[14px] text-t2">Each one lowers the XP for this argument</p>
+        <ul className="mt-4 divide-y divide-line border-y border-line">
           {[
-            [1, 'Name the trick', '−25% XP', <><b>{TRICKS[prob.t].name}.</b> {TRICKS[prob.t].tip}</>],
-            [2, 'How big a domain?', '−50% XP', minModel && <>A countermodel exists with <b>{minModel.n} object{minModel.n > 1 ? 's' : ''}</b>.{M.n !== minModel.n && <button className="ml-2 font-semibold text-iris-600 underline dark:text-iris-300" onClick={() => setM(emptyModel(prob, minModel.n))}>Set it up</button>}</>],
-            [3, 'Show a countermodel', 'No XP', <>Loaded onto your board. Study why each line comes out the way it does, then press Check.</>],
+            [1, 'Name the trick', '−25% XP', <><span className="text-t1">{TRICKS[prob.t].name}.</span> {TRICKS[prob.t].tip}</>],
+            [2, 'Domain size', '−50% XP', minModel && <>A countermodel exists with {minModel.n} object{minModel.n > 1 ? 's' : ''}.{M.n !== minModel.n && <button className="ml-2 text-accent underline underline-offset-2" onClick={() => setM(emptyModel(prob, minModel.n))}>Set it up</button>}</>],
+            [3, 'Show a countermodel', 'No XP', <>It's on your board now. Work out why each line comes out the way it does, then check it.</>],
           ].map(([lvl, name, cost, body]) => {
             const open = hints >= lvl, locked = hints < lvl - 1;
             return (
-              <div key={lvl} className={`rounded-2xl p-3.5 ring-1 ${open ? 'bg-amber-400/10 ring-amber-400/40' : 'bg-slate-900/[0.03] ring-slate-900/10 dark:bg-white/[0.04] dark:ring-white/10'}`}>
-                <div className="flex items-center justify-between gap-2">
-                  <span className="flex items-center gap-2 text-[15px] font-semibold">{lvl === 3 ? <Wand2 className="h-4 w-4 text-amber-500" /> : <Sparkles className="h-4 w-4 text-amber-500" />}{name}</span>
-                  {!open && <button disabled={locked} onClick={() => revealHint(lvl)} className="liquid flex items-center gap-1 rounded-full bg-amber-400 px-3 py-1.5 text-[12px] font-bold text-amber-950 disabled:opacity-40">{locked && <Lock className="h-3 w-3" />}Reveal · {cost}</button>}
+              <li key={lvl} className="py-3">
+                <div className="flex min-h-9 items-center justify-between gap-3">
+                  <span className="flex items-baseline gap-3"><span className="font-logic text-[15px] text-t3">{lvl}</span><span className="text-[15px] font-medium">{name}</span></span>
+                  {!open && (
+                    <button disabled={locked} onClick={() => revealHint(lvl)} className="press flex h-8 items-center gap-1.5 rounded-md border border-line bg-raised px-3 text-[13px] text-t1 disabled:opacity-40">
+                      {locked && <Lock className="h-3.5 w-3.5" strokeWidth={1.5} />}Reveal · {cost}
+                    </button>
+                  )}
                 </div>
-                <AnimatePresence>{open && <motion.p initial={{ height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} className="mt-2 text-[14px] leading-relaxed text-slate-700 dark:text-slate-300">{body}</motion.p>}</AnimatePresence>
-              </div>
+                <AnimatePresence initial={false}>
+                  {open && <motion.p initial={{ height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} transition={{ duration: 0.3, ease: EASE }} className="overflow-hidden pl-7 pt-1 text-[14px] leading-[22px] text-t2">{body}</motion.p>}
+                </AnimatePresence>
+              </li>
             );
           })}
-        </div>
-        <button className="btn-primary mt-4" onClick={() => setSheet(null)}>Back to the board</button>
-        {S.consts.length > 0 && <p className="mt-3 text-center text-[12px] text-slate-500">Tip: two constants may name the same object.</p>}
+        </ul>
+        {S.consts.length > 0 && <p className="meta mt-3">Two constants may name the same object</p>}
+        <button className="btn-primary mt-5" onClick={() => setSheet(null)}>Back to the board</button>
       </Sheet>
     </div>
   );

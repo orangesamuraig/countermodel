@@ -18,7 +18,8 @@
   <img src="screenshots/home.png" width="180" alt="Home screen with the daily goal, daily argument and endless mode">
   <img src="screenshots/endless.png" width="180" alt="A freshly generated argument with the model builder">
   <img src="screenshots/fail.png" width="180" alt="Feedback explaining why each line is true or false">
-  <img src="screenshots/pass.png" width="180" alt="A solved argument with XP and a new badge">
+  <img src="screenshots/solved.png" width="180" alt="A solved argument with the ⊭ stamp">
+  <img src="screenshots/pass.png" width="180" alt="The result sheet with each line explained">
   <img src="screenshots/sets.png" width="180" alt="Problem sets">
   <img src="screenshots/learn.png" width="180" alt="The Learn tab">
 </p>
@@ -52,13 +53,13 @@ Generation runs in a Web Worker, and the next argument is pre-built while you so
 
 ## Features
 
-- **Tap-to-build model board.** A domain of 1 to 5 objects, constant pickers, toggles for one-place predicates, and a grid for relations.
+- **Tap-to-build model board.** A domain of 1 to 5 objects, constant pickers, toggles for one-place predicates, and a matrix for relations.
 - **Line-by-line explanations.** For example: "Fails at x = 1: ∃y T(y, 1) is false. No object works for y."
 - **Live truth values.** An optional mode that shows each line's value as you build, for half XP.
 - **Three hints.** Name the trick, give the smallest domain size, then load a full countermodel.
 - **Minimality check.** It tells you when no smaller countermodel exists, or that a smaller one does.
 - **Progress.** XP, levels and ranks (Novice up to Tarski), a daily goal, day streaks, a weekly chart and 12 badges.
-- **Look and feel.** A dark glass interface, spring animations, confetti, a ripple on a solve, a shake on a miss, synthesized sounds and haptics. Light, Dark and Auto themes.
+- **Look and feel.** Arguments are typeset like a textbook exercise in STIX Two, with truth values marked in the margin. The interface is quiet graphite with one ink-blue accent, and a ⊭ stamp marks a solved argument. Light, Dark and Auto themes, with sounds and haptics.
 - **Works offline** after the first visit, through a service worker.
 
 ## Put it on your phone
@@ -71,8 +72,9 @@ It launches full screen, like a regular app. Progress is saved on your device in
 ## Tech stack
 
 - **React 18** and **Vite 5**
-- **Tailwind CSS 3** for styling
-- **Framer Motion** for animation, **Lucide** for icons, **canvas-confetti** for celebrations
+- **Tailwind CSS 3** for styling, with the color tokens as CSS variables
+- **Framer Motion** for animation, **Lucide** for icons
+- **Instrument Sans** for the interface and **STIX Two Text** for formulas, bundled through Fontsource, with logic symbols cut from STIX Two Math
 - The logic engine (parser, evaluator, explainer, model search and generator) is plain JavaScript with no dependencies
 
 ## Project structure
@@ -104,6 +106,10 @@ npm run deploy   # build and publish dist/ to the gh-pages branch
 ```
 
 GitHub Pages serves the app from the `gh-pages` branch.
+
+## Design
+
+The interface was redesigned with [unslop](https://github.com/heydamir/unslop) by Damir Sokolovsky ([@heydamir](https://x.com/heydamir)), CC BY 4.0.
 
 ## License
 

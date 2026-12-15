@@ -1,22 +1,30 @@
 /** @type {import('tailwindcss').Config} */
+const v = (name) => `rgb(var(--${name}) / <alpha-value>)`;
+
 export default {
   content: ['./index.html', './src/**/*.{js,jsx}'],
   darkMode: 'class',
   theme: {
     extend: {
       colors: {
-        iris: { 50: '#f1f0ff', 100: '#e4e1ff', 200: '#cbc5ff', 300: '#a99fff', 400: '#8a7dff', 500: '#6d5dfc', 600: '#5a45ee', 700: '#4a36d2', 800: '#3d2fa9', 900: '#332b86' },
-        mint: { 300: '#86efc0', 400: '#4ade9f', 500: '#22c983', 600: '#16a46b' },
-        ink: { 900: '#0b0b12', 800: '#12121c', 700: '#1a1a27' },
+        deep: v('deep'),
+        bg: v('bg'),
+        card: v('card'),
+        raised: v('raised'),
+        t1: v('t1'),
+        t2: v('t2'),
+        t3: v('t3'),
+        accent: v('accent'),
+        'on-accent': v('on-accent'),
+        pos: v('pos'),
+        neg: v('neg'),
       },
       fontFamily: {
-        sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', 'ui-sans-serif', 'system-ui', 'sans-serif'],
-        mono: ['"JetBrains Mono"', 'ui-monospace', 'SFMono-Regular', 'Menlo', 'monospace'],
+        sans: ['"Instrument Sans"', '-apple-system', 'BlinkMacSystemFont', 'system-ui', 'sans-serif'],
+        logic: ['"STIX Two Text"', '"Logic Symbols"', 'Cambria', 'Georgia', 'serif'],
       },
-      boxShadow: {
-        lift: '0 16px 40px -16px rgb(0 0 0 / 0.45)',
-        glow: '0 10px 30px -10px rgb(109 93 252 / 0.75)',
-      },
+      borderColor: { line: 'rgb(var(--t1) / 0.08)' },
+      transitionTimingFunction: { out: 'cubic-bezier(0.22, 1, 0.36, 1)' },
     },
   },
   plugins: [],
