@@ -107,10 +107,6 @@ npm run deploy   # build and publish dist/ to the gh-pages branch
 
 GitHub Pages serves the app from the `gh-pages` branch.
 
-## Design
-
-The interface was redesigned with [unslop](https://github.com/heydamir/unslop) by Damir Sokolovsky ([@heydamir](https://x.com/heydamir)), CC BY 4.0.
-
 ## License
 
 GPL-3.0. See [LICENSE](LICENSE).
