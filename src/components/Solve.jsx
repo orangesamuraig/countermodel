@@ -21,7 +21,7 @@ function setItem(opts, idx) {
 /* Shown while a fresh argument is being generated (usually skipped: the next one is pre-built) */
 function Building({ lv, exit }) {
   return (
-    <div className="pt-safe mx-auto flex min-h-[100dvh] max-w-md flex-col justify-center px-6">
+    <div className="pt-safe mx-auto flex min-h-[100dvh] max-w-md flex-col justify-center px-6 md:max-w-xl">
       <p className="meta text-[13px]">{LEVEL_NAME[lv]}</p>
       <h2 className="title mt-1">Generating an argument</h2>
       <p className="mt-2 text-[15px] leading-[22px] text-t2">Checking that a countermodel exists and that the argument isn't obviously invalid</p>
@@ -159,7 +159,7 @@ function Board({ opts, P, setP, exit, toast, prob, idx, run, lv, next: goNext, o
   return (
     <div className="min-h-[100dvh]">
       <header className="pt-safe sticky top-0 z-20 border-b border-line bg-bg/90 backdrop-blur-md">
-        <div className="mx-auto flex h-14 max-w-md items-center gap-3 px-4">
+        <div className="mx-auto flex h-14 max-w-md items-center gap-3 px-4 md:max-w-2xl lg:max-w-6xl lg:px-8">
           <button onClick={exit} aria-label="Close" className="icon-btn"><X className="h-[18px] w-[18px]" strokeWidth={1.5} /></button>
           <div className="min-w-0 flex-1">
             <div className="truncate text-[15px] font-medium leading-5">{title}</div>
@@ -176,7 +176,8 @@ function Board({ opts, P, setP, exit, toast, prob, idx, run, lv, next: goNext, o
         {opts.mode === 'set' && <Bar value={(idx + (solved ? 1 : 0)) / prob.total} className="bg-t2" h="h-px" />}
       </header>
 
-      <main className="mx-auto max-w-md space-y-3 px-4 pb-32 pt-5">
+      <main className="mx-auto max-w-md space-y-3 px-4 pb-32 pt-5 md:max-w-2xl lg:grid lg:max-w-6xl lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] lg:items-start lg:gap-8 lg:space-y-0 lg:px-8 lg:pb-16 lg:pt-8">
+        <div className="space-y-3 lg:sticky lg:top-[88px]">
         <div className="flex items-center justify-between px-1 pb-1">
           <span className="meta flex items-center gap-2 text-[13px]">
             {opts.mode === 'set' ? TRICKS[prob.t].name : prob.gen ? 'Generated argument' : 'Show this argument is invalid'}<Dots d={prob.d} />
@@ -184,16 +185,18 @@ function Board({ opts, P, setP, exit, toast, prob, idx, run, lv, next: goNext, o
           <button onClick={() => setM(emptyModel(prob, M.n))} className="press flex h-8 items-center gap-1 rounded-md px-2 text-[13px] text-t2"><RotateCcw className="h-4 w-4" strokeWidth={1.5} />Clear</button>
         </div>
         <Lines prob={prob} verdict={verdict} controls={controls} solved={solved} />
+        </div>
+        <div className="space-y-3">
         <ModelBuilder prob={prob} M={M} setM={setM} P={P} />
-      </main>
-
-      <div className="pb-safe fixed inset-x-0 bottom-0 z-20 border-t border-line bg-bg/95 backdrop-blur-md">
-        <div className="mx-auto max-w-md px-4 py-3">
+      <div className="pb-safe fixed inset-x-0 bottom-0 z-20 border-t border-line bg-bg/95 backdrop-blur-md lg:static lg:mt-6 lg:border-0 lg:bg-transparent lg:pb-0 lg:backdrop-blur-none">
+        <div className="mx-auto max-w-md px-4 py-3 md:max-w-2xl lg:max-w-none lg:p-0">
           {solved
             ? <button className="btn-primary" onClick={next}>{opts.mode === 'daily' ? 'Done' : 'Next argument'}<ArrowRight className="h-[18px] w-[18px]" strokeWidth={1.5} /></button>
             : <button className="btn-primary" onClick={doCheck}>Check countermodel</button>}
         </div>
       </div>
+        </div>
+      </main>
 
       <Sheet open={sheet === 'result'} onClose={() => setSheet(null)} label="Result">
         {result && (

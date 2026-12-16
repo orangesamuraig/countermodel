@@ -23,8 +23,8 @@ export default function Progress({ P, setP, toast }) {
   const weekTotal = week.reduce((s, w) => s + w.v, 0);
 
   return (
-    <div className="space-y-4 pb-32 pt-8">
-      <h1 className="title pb-2">Progress</h1>
+    <div className="page pb-32 pt-8 md:pt-10">
+      <h1 className="page-head title pb-2">Progress</h1>
 
       <section className="card p-5">
         <div className="flex items-baseline justify-between gap-3">

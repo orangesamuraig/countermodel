@@ -51,6 +51,7 @@ export default function App() {
   const toast = (t) => { setToastText(t); clearTimeout(timer.current); timer.current = setTimeout(() => setToastText(''), 2600); };
   const start = (opts) => { sfx('tap', P.sound); setSession({ ...opts, key: Date.now() }); window.scrollTo({ top: 0 }); };
   const exit = () => { setSession(null); window.scrollTo({ top: 0 }); };
+  const go = (id) => { sfx('tap', P.sound); setTab(id); window.scrollTo({ top: 0 }); };
   const st = curStreak(P), l = level(P.xp);
 
   return (
@@ -60,30 +61,49 @@ export default function App() {
           <Guard onReset={exit}><Solve opts={session} P={P} setP={setP} exit={exit} toast={toast} /></Guard>
         </div>
       ) : (
-        <div className="min-h-[100dvh]">
-          <header className="pt-safe sticky top-0 z-20 border-b border-line bg-bg/90 backdrop-blur-md">
-            <div className="mx-auto flex h-14 max-w-md items-center justify-between px-5">
-              <div className="flex items-center gap-2">
-                <Mark className="h-5 w-5" />
-                <span className="text-[16px] font-semibold">Countermodel</span>
-              </div>
-              <span className="meta text-[13px]">
-                {st > 0 && <>{st}-day streak · </>}Level {l.L} · {P.xp} XP
-              </span>
+        <div className="min-h-[100dvh] md:grid md:grid-cols-[240px_minmax(0,1fr)]">
+          {/* sidebar on tablets and computers */}
+          <aside className="sticky top-0 hidden h-[100dvh] flex-col border-r border-line bg-deep px-4 pb-6 pt-6 md:flex">
+            <div className="flex items-center gap-2 px-2"><Mark className="h-5 w-5" /><span className="text-[16px] font-semibold">Countermodel</span></div>
+            <nav className="mt-8 space-y-1">
+              {TABS.map(([id, label, I]) => (
+                <button key={id} onClick={() => go(id)} aria-current={tab === id}
+                  className={`press flex h-9 w-full items-center gap-2.5 rounded-lg px-2 text-[14px] transition-colors duration-150 ease-out ${tab === id ? 'bg-raised font-medium text-t1' : 'text-t2 hover:bg-raised/60'}`}>
+                  <I className="h-[18px] w-[18px]" strokeWidth={1.5} />{label}
+                </button>
+              ))}
+            </nav>
+            <div className="meta mt-auto space-y-1 px-2 text-[13px]">
+              <p>{st > 0 ? `${st}-day streak` : 'No streak yet'}</p>
+              <p>Level {l.L} · {P.xp} XP</p>
             </div>
-          </header>
+          </aside>
 
-          <main key={tab} className="rise mx-auto max-w-md px-5">
-            {tab === 'home' && <Home P={P} setP={setP} start={start} />}
-            {tab === 'sets' && <Sets P={P} start={start} />}
-            {tab === 'learn' && <Learn />}
-            {tab === 'progress' && <Progress P={P} setP={setP} toast={toast} />}
-          </main>
+          <div className="min-w-0">
+            <header className="pt-safe sticky top-0 z-20 border-b border-line bg-bg/90 backdrop-blur-md md:hidden">
+              <div className="mx-auto flex h-14 max-w-md items-center justify-between px-5">
+                <div className="flex items-center gap-2">
+                  <Mark className="h-5 w-5" />
+                  <span className="text-[16px] font-semibold">Countermodel</span>
+                </div>
+                <span className="meta text-[13px]">
+                  {st > 0 && <>{st}-day streak · </>}Level {l.L} · {P.xp} XP
+                </span>
+              </div>
+            </header>
 
-          <nav className="pb-safe fixed inset-x-0 bottom-0 z-20 border-t border-line bg-deep/95 backdrop-blur-md">
+            <main key={tab} className="rise mx-auto max-w-md px-5 md:max-w-4xl md:px-8 xl:max-w-5xl">
+              {tab === 'home' && <Home P={P} setP={setP} start={start} />}
+              {tab === 'sets' && <Sets P={P} start={start} />}
+              {tab === 'learn' && <Learn />}
+              {tab === 'progress' && <Progress P={P} setP={setP} toast={toast} />}
+            </main>
+          </div>
+
+          <nav className="pb-safe fixed inset-x-0 bottom-0 z-20 border-t border-line bg-deep/95 backdrop-blur-md md:hidden">
             <div className="mx-auto grid h-16 max-w-md grid-cols-4 px-2">
               {TABS.map(([id, label, I]) => (
-                <button key={id} onClick={() => { sfx('tap', P.sound); setTab(id); window.scrollTo({ top: 0 }); }} aria-current={tab === id}
+                <button key={id} onClick={() => go(id)} aria-current={tab === id}
                   className={`flex flex-col items-center justify-center gap-1 text-[11px] transition-colors duration-150 ease-out ${tab === id ? 'font-medium text-t1' : 'text-t3'}`}>
                   <I className="h-5 w-5" strokeWidth={1.5} />{label}
                 </button>

@@ -32,8 +32,8 @@ export default function Home({ P, setP, start }) {
   const trick = Object.values(TRICKS)[hash(today()) % Object.keys(TRICKS).length];
 
   return (
-    <div className="space-y-4 pb-32 pt-8">
-      <div className="pb-2">
+    <div className="page pb-32 pt-8 md:pt-10">
+      <div className="page-head pb-2">
         <p className="meta text-[13px]">{now.toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric' })}</p>
         <h1 className="title mt-1">Today</h1>
       </div>

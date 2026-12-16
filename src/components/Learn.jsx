@@ -29,8 +29,8 @@ const SYMBOLS = [
 export default function Learn() {
   const [open, setOpen] = useState('vacuous');
   return (
-    <div className="space-y-4 pb-32 pt-8">
-      <div className="pb-2">
+    <div className="page pb-32 pt-8 md:pt-10">
+      <div className="page-head pb-2">
         <h1 className="title">Learn</h1>
         <p className="mt-2 text-[15px] text-t2">How to build a countermodel, and the seven tricks behind most problems</p>
       </div>

@@ -7,8 +7,8 @@ import { Formula, Dots, Bar, EASE } from './ui.jsx';
 export default function Sets({ P, start }) {
   const [open, setOpen] = useState(() => SETS.find((s) => s.items.some((it) => !P.solved[it.id]))?.id || SETS[0].id);
   return (
-    <div className="space-y-4 pb-32 pt-8">
-      <div className="pb-2">
+    <div className="page pb-32 pt-8 md:pt-10">
+      <div className="page-head pb-2">
         <h1 className="title">Problem sets</h1>
         <p className="mt-2 text-[15px] text-t2">Every argument here is invalid. Show it with a countermodel.</p>
       </div>

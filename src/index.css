@@ -74,3 +74,12 @@
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
+
+/* pages flow into two columns on tablets and computers */
+.page > * + * { margin-top: 16px; }
+@media (min-width: 768px) {
+  .page { columns: 2; column-gap: 16px; padding-bottom: 48px !important; }
+  .page > * { break-inside: avoid; margin-top: 0 !important; margin-bottom: 16px; }
+  .page > .page-head { column-span: all; margin-bottom: 24px; }
+}
+@media (min-width: 768px) { .title { font-size: 40px; } }

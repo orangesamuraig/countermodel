@@ -41,20 +41,31 @@ export function Dots({ d, className = '' }) {
   );
 }
 
+function useWide() {
+  const q = '(min-width: 768px)';
+  const [w, setW] = React.useState(() => typeof window !== 'undefined' && window.matchMedia(q).matches);
+  React.useEffect(() => { const m = window.matchMedia(q), f = () => setW(m.matches); m.addEventListener?.('change', f); return () => m.removeEventListener?.('change', f); }, []);
+  return w;
+}
+
+/* bottom sheet on phones, centered dialog on tablets and computers */
 export function Sheet({ open, onClose, children, label }) {
+  const wide = useWide();
   return (
     <AnimatePresence>
       {open && <motion.div key="scrim" className="fixed inset-0 z-40 bg-black/50" onClick={onClose}
         initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.2, ease: EASE }} />}
       {open && (
-        <motion.div key="panel" role="dialog" aria-label={label}
-          className="pb-safe fixed inset-x-0 bottom-0 z-50 max-h-[90vh] overflow-y-auto rounded-t-[20px] border-t border-line bg-card"
-          initial={{ y: '100%' }} animate={{ y: 0 }} exit={{ y: '100%' }} transition={{ duration: 0.36, ease: EASE }}>
-          <div className="mx-auto max-w-md px-5 pb-6 pt-3">
-            <div className="mx-auto mb-5 h-1 w-9 rounded-full bg-t1/15" />
-            {children}
-          </div>
-        </motion.div>
+        <div key="wrap" className="pointer-events-none fixed inset-x-0 bottom-0 z-50 md:inset-0 md:grid md:place-items-center md:p-8">
+          <motion.div role="dialog" aria-label={label}
+            className="pb-safe pointer-events-auto max-h-[90vh] overflow-y-auto rounded-t-[20px] border-t border-line bg-card md:w-full md:max-w-xl md:rounded-[20px] md:border md:pb-0"
+            initial={wide ? { opacity: 0, y: 12 } : { y: '100%' }} animate={wide ? { opacity: 1, y: 0 } : { y: 0 }} exit={wide ? { opacity: 0, y: 8 } : { y: '100%' }} transition={{ duration: wide ? 0.22 : 0.36, ease: EASE }}>
+            <div className="mx-auto max-w-md px-5 pb-6 pt-3 md:max-w-none md:px-6 md:pt-6">
+              <div className="mx-auto mb-5 h-1 w-9 rounded-full bg-t1/15 md:hidden" />
+              {children}
+            </div>
+          </motion.div>
+        </div>
       )}
     </AnimatePresence>
   );
