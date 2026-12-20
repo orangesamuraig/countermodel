@@ -16,7 +16,7 @@ export function Argument({ prob, size = 'text-[17px]' }) {
   );
 }
 
-const LEVELS = [[1, 'Easy'], [2, 'Medium'], [3, 'Hard']];
+const SIZES = [[1, '1'], [2, '2'], [3, '3']];
 
 export default function Home({ P, setP, start }) {
   const now = new Date();
@@ -79,8 +79,9 @@ export default function Home({ P, setP, start }) {
 
       <section className="card p-5">
         <CardHead title="Endless" aside="New arguments, no limit" />
-        <p className="text-[14px] leading-[22px] text-t2">Each argument is generated for your level and checked by the solver before you see it</p>
-        <Segmented className="mt-4" options={LEVELS} value={P.ediff} onChange={(v) => { setP({ ...P, ediff: v }); warm(v); }} />
+        <p className="text-[14px] leading-[22px] text-t2">Pick a domain size. Every argument's smallest countermodel has exactly that many objects, checked by the solver before you see it</p>
+        <div className="meta mt-4">Domain size</div>
+        <Segmented className="mt-2" options={SIZES} value={P.ediff} onChange={(v) => { setP({ ...P, ediff: v }); warm(v); }} />
         <button className="btn-primary mt-3" onClick={() => start({ mode: 'endless', diff: P.ediff })}>Start endless</button>
       </section>
 

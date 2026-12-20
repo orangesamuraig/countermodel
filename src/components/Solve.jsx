@@ -10,7 +10,7 @@ import { award } from '../lib/progress.js';
 import { BADGES, hash, today } from '../lib/store.js';
 import { sfx, buzz } from '../lib/sound.js';
 
-const LEVEL_NAME = { 1: 'Easy', 2: 'Medium', 3: 'Hard' };
+const LEVEL_NAME = { 1: 'Domain size 1', 2: 'Domain size 2', 3: 'Domain size 3' };
 const cap = (s) => (/^[a-z]{2}/.test(s || '') ? s[0].toUpperCase() + s.slice(1) : s);
 
 function setItem(opts, idx) {

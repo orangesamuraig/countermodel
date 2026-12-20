@@ -6,7 +6,7 @@
 
 <p align="center">
   A trainer for proving first-order logic arguments invalid.<br>
-  Build a model by tapping, check it instantly, and get endless new arguments at three difficulty levels.<br>
+  Build a model by tapping, check it instantly, and get endless new arguments by domain size (1, 2 or 3).<br>
   Installs full screen on your phone.
 </p>
 
@@ -34,7 +34,7 @@ You pick the domain size, say which object each constant names, and tap objects 
 
 | Mode | What it is |
 | --- | --- |
-| **Endless** | Brand-new arguments generated on the spot, back to back, at **Easy**, **Medium** or **Hard**. It never runs out. |
+| **Endless** | Brand-new arguments generated on the spot, back to back, by **domain size 1, 2 or 3**: the smallest countermodel has exactly that many objects. It never runs out. |
 | **Daily argument** | One generated argument a day, the same all day, worth double XP. |
 | **Problem sets** | 36 hand-picked arguments: a 10-problem practice set, the 10 course-sheet questions, and 16 drills. Your in-progress models are saved. |
 | **Learn** | The four-step method and the seven tricks that solve most problems. |
@@ -47,7 +47,7 @@ The generator in `src/lib/generator.js` builds each argument from about 60 formu
 - **It looks valid.** The conclusion is true in at least half of the small models where the premises are true, so it isn't obviously broken.
 - **No filler.** No premise is a tautology, the conclusion isn't one of the premises, every premise shares a letter with the conclusion, and the conclusion only uses letters that appear in the premises.
 
-Difficulty is **measured** from the result, not guessed from the pattern. The score counts the size of the smallest countermodel, how rare countermodels are, binary relations, nested quantifiers, identity, constants and the number of premises. Easy uses one-place predicates only, and Hard always needs at least two objects and a relation.
+Difficulty is **measured** from the result, not guessed from the pattern. The score counts the size of the smallest countermodel, how rare countermodels are, binary relations, nested quantifiers, identity, constants and the number of premises. In Endless you pick the domain size, and the generator keeps only arguments whose smallest countermodel has exactly that many objects.
 
 Generation runs in a Web Worker, and the next argument is pre-built while you solve the current one, so there's no waiting.
 
