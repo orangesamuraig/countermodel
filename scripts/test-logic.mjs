@@ -26,9 +26,9 @@ import('../src/lib/generator.js').then(({ generate }) => {
       const t0 = Date.now(), g = generate(lv, s * 104729 + lv);
       t += Date.now() - t0;
       const M = g && findCountermodel(g);
-      if (!g || !M || !check(g, M).pass) { console.log('GENERATOR FAILED', lv, s, g); bad++; }
+      if (!g || !M || !check(g, M).pass || g.minN !== lv || M.n !== lv) { console.log('GENERATOR FAILED', lv, s, g); bad++; }
     }
-    console.log(`generator level ${lv}: 25 arguments, avg ${Math.round(t / 25)}ms`);
+    console.log(`generator domain size ${lv}: 25 arguments, avg ${Math.round(t / 25)}ms`);
   }
   console.log(bad ? `${bad} FAILURES` : 'all good');
   process.exit(bad ? 1 : 0);

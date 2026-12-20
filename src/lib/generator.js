@@ -227,23 +227,31 @@ function candidate(r, lv) {
   return null;
 }
 
-/* Generate one argument at level 1 (easy), 2 (medium) or 3 (hard). Deterministic for a seed. */
-export function generate(lv = 2, seed = (Math.random() * 2 ** 32) >>> 0, maxTries = 400) {
-  const r = rng(seed), L = LEVELS[lv];
+/* Endless mode picks a domain size: the smallest countermodel must have exactly that many objects.
+   Each size draws its signatures from a mix of the presets above, so the arguments stay varied. */
+export const SIZES = {
+  1: { mix: [1, 1, 2], tempt: 0.5 },
+  2: { mix: [1, 2, 2, 3], tempt: 0.55 },
+  3: { mix: [2, 3, 3], tempt: 0.6 },
+};
+
+/* Generate one argument whose smallest countermodel has exactly n objects (1, 2 or 3).
+   Deterministic for a seed. */
+export function generate(n = 2, seed = (Math.random() * 2 ** 32) >>> 0, maxTries = 1500) {
+  const r = rng(seed), Z = SIZES[n] || SIZES[2];
   let best = null;
   for (let tries = 0; tries < maxTries; tries++) {
+    const lv = Z.mix[tries % Z.mix.length];
     const cand = candidate(r, lv);
     if (!cand) continue;
     let sv;
-    try { sv = survey(cand, { maxN: lv === 1 ? 3 : 3, temptN: 2 }); } catch (e) { continue; }
+    try { sv = survey(cand, { maxN: 3, temptN: 2 }); } catch (e) { continue; }
     if (!sv.min) continue;                            // valid, or countermodel too big to verify
     if (sv.falsifiable.some((x) => !x)) continue;     // a premise is a tautology
-    if (sv.tempt < L.tempt) continue;                 // obviously invalid
-    if (lv === 3 && sv.min.n < 2) continue;           // hard needs at least two objects
-    const d = difficulty(cand, sv);
-    const prob = { ...cand, d: lv, score: d, minN: sv.min.n, t: trickFor(cand, sv), id: `gen-${lv}-${seed}-${tries}`, gen: true };
-    if (d >= L.band[0] && d < L.band[1]) return prob;
-    const gap = d < L.band[0] ? L.band[0] - d : d - L.band[1];
+    if (sv.tempt < Z.tempt) continue;                 // obviously invalid
+    const prob = { ...cand, d: n, score: difficulty(cand, sv), minN: sv.min.n, t: trickFor(cand, sv), id: `gen-n${n}-${seed}-${tries}`, gen: true };
+    if (sv.min.n === n) return prob;
+    const gap = Math.abs(sv.min.n - n);
     if (!best || gap < best.gap) best = { prob, gap };
   }
   return best ? best.prob : null;
