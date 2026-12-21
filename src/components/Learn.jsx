@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { ChevronDown } from 'lucide-react';
 import { TRICKS } from '../lib/problems.js';
+import { PATTERNS } from '../lib/sentences.js';
 import { Formula, EASE } from './ui.jsx';
 
 const STEPS = [
@@ -32,7 +33,7 @@ export default function Learn() {
     <div className="page pb-32 pt-8 md:pt-10">
       <div className="page-head pb-2">
         <h1 className="title">Learn</h1>
-        <p className="mt-2 text-[15px] text-t2">How to build a countermodel, and the seven tricks behind most problems</p>
+        <p className="mt-2 text-[15px] text-t2">How to build a countermodel, the seven tricks behind most problems, and how to symbolize</p>
       </div>
 
       <section className="card p-5">
@@ -75,6 +76,19 @@ export default function Learn() {
             );
           })}
         </ul>
+      </section>
+
+      <section className="card p-5">
+        <h2 className="text-[15px] font-medium">Symbolizing patterns</h2>
+        <p className="mt-1 text-[14px] leading-[22px] text-t2">The shapes most English sentences fall into</p>
+        <dl className="mt-2">
+          {PATTERNS.map(([e, f]) => (
+            <div key={e} className="flex flex-col gap-0.5 border-b border-line py-2 last:border-b-0 sm:flex-row sm:items-baseline sm:gap-4">
+              <dt className="shrink-0 text-[14px] text-t2 sm:w-36">{e}</dt>
+              <dd><Formula s={f} className="text-[17px]" /></dd>
+            </div>
+          ))}
+        </dl>
       </section>
 
       <section className="card p-5">

@@ -30,6 +30,19 @@ import('../src/lib/generator.js').then(({ generate }) => {
     }
     console.log(`generator domain size ${lv}: 25 arguments, avg ${Math.round(t / 25)}ms`);
   }
+  return Promise.all([import('../src/lib/sentences.js'), import('../src/lib/symbolize.js')]);
+}).then(([{ SYM_ALL }, { grade }]) => {
+  // symbolization: every answer key grades as correct, and common mistakes don't
+  for (const it of SYM_ALL) if (!grade(it.a, it).pass) { console.log('SYM KEY FAILED', it.id); bad++; }
+  const byId = Object.fromEntries(SYM_ALL.map((it) => [it.id, it]));
+  const cases = [
+    ['sq3', '∀x(Dx -> Mx)', true], ['sq3', '∀x(D(x) ∧ M(x))', false], ['sq4', '∃x(D(x) → B(x))', false], ['sq5', '~∃x(Cx & Dx)', true],
+    ['st1', '∀x(S(x) → V(x))', false], ['sb6', 'H(a) → H(b)', false], ['sb8', '¬S(b) → H(a)', true], ['sr7', '∃y∀x L(x, y)', false],
+    ['sr9', '∃x∀y Lyx', true], ['si6', '∃x∃y(Dx ∧ Dy ∧ x ≠ y)', true], ['si6', '∃x∃y(Dx ∧ Dy)', false], ['si8', '∃x(Dx ∧ ∀y(Dy → y = x))', true],
+    ['sq3', '(x)(Dx ⊃ Mx)', true], ['sb1', 'D(x)', false], ['sr1', 'L(a)', false],
+  ];
+  for (const [id, s, want] of cases) if (grade(s, byId[id]).pass !== want) { console.log('SYM CASE FAILED', id, s); bad++; }
+  console.log(`symbolization: ${SYM_ALL.length} keys and ${cases.length} cases checked`);
   console.log(bad ? `${bad} FAILURES` : 'all good');
   process.exit(bad ? 1 : 0);
 });

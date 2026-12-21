@@ -1,10 +1,12 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { House, Layers, BookOpen, BarChart3 } from 'lucide-react';
+import { House, Layers, PenLine, BookOpen, BarChart3 } from 'lucide-react';
 import Home from './components/Home.jsx';
 import Sets from './components/Sets.jsx';
 import Learn from './components/Learn.jsx';
 import Progress from './components/Progress.jsx';
 import Solve from './components/Solve.jsx';
+import Symbolize from './components/Symbolize.jsx';
+import SymSolve from './components/SymSolve.jsx';
 import { Mark, Toast } from './components/ui.jsx';
 import { loadProfile, saveProfile, curStreak, level } from './lib/store.js';
 import { sfx } from './lib/sound.js';
@@ -38,7 +40,7 @@ class Guard extends React.Component {
   }
 }
 
-const TABS = [['home', 'Today', House], ['sets', 'Sets', Layers], ['learn', 'Learn', BookOpen], ['progress', 'Progress', BarChart3]];
+const TABS = [['home', 'Today', House], ['sets', 'Sets', Layers], ['symbolize', 'Symbolize', PenLine], ['learn', 'Learn', BookOpen], ['progress', 'Progress', BarChart3]];
 
 export default function App() {
   const [P, setPState] = useState(loadProfile);
@@ -58,7 +60,7 @@ export default function App() {
     <>
       {session ? (
         <div key={'s' + session.key} className="rise">
-          <Guard onReset={exit}><Solve opts={session} P={P} setP={setP} exit={exit} toast={toast} /></Guard>
+          <Guard onReset={exit}>{session.mode === 'sym' ? <SymSolve opts={session} P={P} setP={setP} exit={exit} toast={toast} /> : <Solve opts={session} P={P} setP={setP} exit={exit} toast={toast} />}</Guard>
         </div>
       ) : (
         <div className="min-h-[100dvh] md:grid md:grid-cols-[240px_minmax(0,1fr)]">
@@ -95,13 +97,14 @@ export default function App() {
             <main key={tab} className="rise mx-auto max-w-md px-5 md:max-w-4xl md:px-8 xl:max-w-5xl">
               {tab === 'home' && <Home P={P} setP={setP} start={start} />}
               {tab === 'sets' && <Sets P={P} start={start} />}
+              {tab === 'symbolize' && <Symbolize P={P} start={start} />}
               {tab === 'learn' && <Learn />}
               {tab === 'progress' && <Progress P={P} setP={setP} toast={toast} />}
             </main>
           </div>
 
           <nav className="pb-safe fixed inset-x-0 bottom-0 z-20 border-t border-line bg-deep/95 backdrop-blur-md md:hidden">
-            <div className="mx-auto grid h-16 max-w-md grid-cols-4 px-2">
+            <div className="mx-auto grid h-16 max-w-md grid-cols-5 px-1">
               {TABS.map(([id, label, I]) => (
                 <button key={id} onClick={() => go(id)} aria-current={tab === id}
                   className={`flex flex-col items-center justify-center gap-1 text-[11px] transition-colors duration-150 ease-out ${tab === id ? 'font-medium text-t1' : 'text-t3'}`}>
