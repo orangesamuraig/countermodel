@@ -37,7 +37,8 @@ You pick the domain size, say which object each constant names, and tap objects 
 | **Endless** | Brand-new arguments generated on the spot, back to back, by **domain size 1, 2 or 3**: the smallest countermodel has exactly that many objects. It never runs out. |
 | **Daily argument** | One generated argument a day, the same all day, worth double XP. |
 | **Problem sets** | 36 hand-picked arguments: a 10-problem practice set, the 10 course-sheet questions, and 16 drills. Your in-progress models are saved. |
-| **Learn** | The four-step method and the seven tricks that solve most problems. |
+| **Symbolize** | 60 English sentences to translate into predicate logic, in five sets: names and connectives; all, some, no; tricky words like *only* and *unless*; relations; identity and counting. Type with a symbol keypad, ASCII (`->`, `&`, `~`) or textbook shorthand (`Fx`, `Rxy`). Any equivalent formula counts: the app compares yours with the answer key in every small model, and when they differ it shows a situation where the sentence and your formula disagree. |
+| **Learn** | The four-step method, the seven tricks that solve most problems, and the common symbolizing patterns. |
 
 ## How random arguments are made
 
@@ -89,6 +90,8 @@ src/components/Learn.jsx        Method and tricks
 src/components/Progress.jsx     Level, stats, badges, settings
 src/lib/logic.js                Parser, evaluator, explanations, countermodel search
 src/lib/generator.js            Random argument generator and difficulty scoring
+src/lib/sentences.js            Symbolization sentences, keys and answers
+src/lib/symbolize.js            Reads typed formulas and checks them against the answer key
 src/lib/gen.worker.js           Runs the generator off the main thread
 src/lib/genClient.js            Worker client with pre-building
 src/lib/problems.js             The 36 hand-picked arguments and the seven tricks

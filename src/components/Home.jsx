@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { ArrowRight, Check } from 'lucide-react';
 import { Segmented, Ticker, Formula, Bar, CardHead } from './ui.jsx';
+import { SYM_ALL } from '../lib/sentences.js';
 import { SETS, ALL, TRICKS } from '../lib/problems.js';
 import { getProblem, warm } from '../lib/genClient.js';
 import { curStreak, todayXP, today, dayOff, ymd, hash } from '../lib/store.js';
@@ -25,6 +26,7 @@ export default function Home({ P, setP, start }) {
   const [daily, setDaily] = useState(null);
   useEffect(() => { let alive = true; getProblem(2, hash('daily-' + today())).then((p) => alive && setDaily(p)); warm(P.ediff); return () => { alive = false; }; }, []); // eslint-disable-line
   const solvedN = ALL.filter((p) => P.solved[p.id]).length;
+  const symDone = SYM_ALL.filter((it) => (P.sym || {})[it.id]).length;
   const nextUp = useMemo(() => {
     for (const s of SETS) { const i = s.items.findIndex((it) => !P.solved[it.id]); if (i >= 0) return { set: s, idx: i, item: s.items[i] }; }
     return null;
@@ -83,6 +85,12 @@ export default function Home({ P, setP, start }) {
         <div className="meta mt-4">Domain size</div>
         <Segmented className="mt-2" options={SIZES} value={P.ediff} onChange={(v) => { setP({ ...P, ediff: v }); warm(v); }} />
         <button className="btn-primary mt-3" onClick={() => start({ mode: 'endless', diff: P.ediff })}>Start endless</button>
+      </section>
+
+      <section className="card p-5">
+        <CardHead title="Symbolize" aside={`${symDone} of ${SYM_ALL.length} done`} />
+        <p className="text-[14px] leading-[22px] text-t2">Translate English sentences into predicate logic. Any equivalent formula counts</p>
+        <button className="btn-secondary mt-4" onClick={() => start({ mode: 'sym', mix: true })}>Practice symbolizing<ArrowRight className="h-4 w-4" strokeWidth={1.5} /></button>
       </section>
 
       <section className="card p-5">

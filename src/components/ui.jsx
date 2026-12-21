@@ -1,10 +1,10 @@
 import React from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { Star, Check, Minimize2, Target, Flame, GraduationCap, Dumbbell, CalendarCheck, Infinity as Inf, Zap, Award, Trophy, Circle } from 'lucide-react';
+import { Star, Check, Minimize2, Target, Flame, GraduationCap, Dumbbell, CalendarCheck, Infinity as Inf, Zap, Award, Trophy, Circle, Languages, PenLine } from 'lucide-react';
 
 export const EASE = [0.22, 1, 0.36, 1];
 
-const ICONS = { Star, Sparkles: Check, Minimize2, Target, Flame, GraduationCap, Dumbbell, CalendarCheck, Infinity: Inf, Zap, Award, Trophy };
+const ICONS = { Star, Sparkles: Check, Minimize2, Target, Flame, GraduationCap, Dumbbell, CalendarCheck, Infinity: Inf, Zap, Award, Trophy, Languages, PenLine };
 export function Icon({ name, ...p }) { const C = ICONS[name] || Circle; return <C strokeWidth={1.5} {...p} />; }
 
 /* The mark: "does not entail" (⊭), drawn flat in the text color */

@@ -4,7 +4,7 @@ const KEY = 'countermodel.v1';
 export const defaults = () => ({
   xp: 0, solved: {}, attempts: 0, checks: 0, firstTry: 0, run: 0, best: 0,
   streak: 0, last: '', hist: {}, daily: '', ach: {}, drafts: {},
-  sound: true, haptics: true, theme: 'dark', goal: 40, ediff: 2, live: false, endless: 0,
+  sound: true, haptics: true, theme: 'dark', goal: 40, ediff: 2, live: false, endless: 0, sym: {},
 });
 
 export function loadProfile() {
@@ -40,4 +40,6 @@ export const BADGES = [
   ['streak3', 'On a roll', '3-day streak', 'Zap'],
   ['streak7', 'Week strong', '7-day streak', 'Award'],
   ['all', 'Tarski would be proud', 'Solve all 36 arguments', 'Trophy'],
+  ['sym10', 'Translator', 'Symbolize 10 sentences', 'Languages'],
+  ['symall', 'Fluent', 'Symbolize every sentence', 'PenLine'],
 ];
